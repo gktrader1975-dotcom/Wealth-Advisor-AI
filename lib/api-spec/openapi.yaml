@@ -3,13 +3,23 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: AI Investment Advisor API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: riskProfile
+    description: User risk profile management
+  - name: portfolio
+    description: Portfolio management and analysis
+  - name: recommendations
+    description: AI investment recommendations
+  - name: marketData
+    description: Market data and economic indicators
+  - name: openai
+    description: OpenAI AI chat, image, and audio operations
 paths:
   /healthz:
     get:
@@ -24,6 +34,544 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /risk-profiles:
+    get:
+      operationId: listRiskProfiles
+      tags: [riskProfile]
+      summary: List all risk profiles
+      responses:
+        "200":
+          description: List of risk profiles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RiskProfile"
+    post:
+      operationId: createRiskProfile
+      tags: [riskProfile]
+      summary: Create a new risk profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRiskProfileBody"
+      responses:
+        "201":
+          description: Created risk profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RiskProfile"
+
+  /risk-profiles/{id}:
+    get:
+      operationId: getRiskProfile
+      tags: [riskProfile]
+      summary: Get a risk profile by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Risk profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RiskProfile"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    patch:
+      operationId: updateRiskProfile
+      tags: [riskProfile]
+      summary: Update a risk profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateRiskProfileBody"
+      responses:
+        "200":
+          description: Updated risk profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RiskProfile"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    delete:
+      operationId: deleteRiskProfile
+      tags: [riskProfile]
+      summary: Delete a risk profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /portfolios:
+    get:
+      operationId: listPortfolios
+      tags: [portfolio]
+      summary: List all portfolios
+      responses:
+        "200":
+          description: List of portfolios
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Portfolio"
+    post:
+      operationId: createPortfolio
+      tags: [portfolio]
+      summary: Create a new portfolio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePortfolioBody"
+      responses:
+        "201":
+          description: Created portfolio
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Portfolio"
+
+  /portfolios/{id}:
+    get:
+      operationId: getPortfolio
+      tags: [portfolio]
+      summary: Get a portfolio with holdings
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Portfolio with holdings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortfolioWithHoldings"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    patch:
+      operationId: updatePortfolio
+      tags: [portfolio]
+      summary: Update a portfolio
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePortfolioBody"
+      responses:
+        "200":
+          description: Updated portfolio
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Portfolio"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    delete:
+      operationId: deletePortfolio
+      tags: [portfolio]
+      summary: Delete a portfolio
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /portfolios/{id}/holdings:
+    post:
+      operationId: addHolding
+      tags: [portfolio]
+      summary: Add a holding to a portfolio
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateHoldingBody"
+      responses:
+        "201":
+          description: Created holding
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Holding"
+
+  /portfolios/{id}/holdings/{holdingId}:
+    patch:
+      operationId: updateHolding
+      tags: [portfolio]
+      summary: Update a holding
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: holdingId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateHoldingBody"
+      responses:
+        "200":
+          description: Updated holding
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Holding"
+    delete:
+      operationId: deleteHolding
+      tags: [portfolio]
+      summary: Remove a holding from a portfolio
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: holdingId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /portfolios/{id}/analysis:
+    get:
+      operationId: analyzePortfolio
+      tags: [portfolio]
+      summary: Get portfolio analysis including allocation, risk metrics, and performance
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Portfolio analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortfolioAnalysis"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /recommendations:
+    get:
+      operationId: listRecommendations
+      tags: [recommendations]
+      summary: List all AI investment recommendations
+      responses:
+        "200":
+          description: List of recommendations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Recommendation"
+    post:
+      operationId: generateRecommendation
+      tags: [recommendations]
+      summary: Generate AI investment recommendations based on risk profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateRecommendationBody"
+      responses:
+        "201":
+          description: Generated recommendations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recommendation"
+
+  /recommendations/{id}:
+    get:
+      operationId: getRecommendation
+      tags: [recommendations]
+      summary: Get a specific recommendation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Recommendation with details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recommendation"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    delete:
+      operationId: deleteRecommendation
+      tags: [recommendations]
+      summary: Delete a recommendation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /market-data/summary:
+    get:
+      operationId: getMarketSummary
+      tags: [marketData]
+      summary: Get current market summary with key indices and indicators
+      responses:
+        "200":
+          description: Market summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketSummary"
+
+  /market-data/assets:
+    get:
+      operationId: getMarketAssets
+      tags: [marketData]
+      summary: Get list of tracked market assets with current data
+      responses:
+        "200":
+          description: List of market assets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MarketAsset"
+
+  /dashboard/overview:
+    get:
+      operationId: getDashboardOverview
+      tags: [portfolio]
+      summary: Get dashboard overview with portfolio totals, recent activity, and market pulse
+      responses:
+        "200":
+          description: Dashboard overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardOverview"
+
+  /openai/conversations:
+    get:
+      operationId: listOpenaiConversations
+      tags: [openai]
+      summary: List all conversations
+      responses:
+        "200":
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpenaiConversation"
+    post:
+      operationId: createOpenaiConversation
+      tags: [openai]
+      summary: Create a new conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOpenaiConversationBody"
+      responses:
+        "201":
+          description: Created conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiConversation"
+
+  /openai/conversations/{id}:
+    get:
+      operationId: getOpenaiConversation
+      tags: [openai]
+      summary: Get conversation with messages
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Conversation with messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiConversationWithMessages"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiError"
+    delete:
+      operationId: deleteOpenaiConversation
+      tags: [openai]
+      summary: Delete a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiError"
+
+  /openai/conversations/{id}/messages:
+    get:
+      operationId: listOpenaiMessages
+      tags: [openai]
+      summary: List messages in a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpenaiMessage"
+    post:
+      operationId: sendOpenaiMessage
+      tags: [openai]
+      summary: Send a text message and receive a streaming text response
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendOpenaiMessageBody"
+      responses:
+        "200":
+          description: SSE stream of assistant text chunks
+          content:
+            text/event-stream: {}
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +582,595 @@ components:
       required:
         - status
 
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    RiskProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        riskTolerance:
+          type: string
+          enum: [conservative, moderate, aggressive]
+        investmentHorizon:
+          type: string
+          enum: [short, medium, long]
+        annualIncome:
+          type: ["number", "null"]
+        investmentGoal:
+          type: string
+        age:
+          type: ["integer", "null"]
+        experienceLevel:
+          type: string
+          enum: [beginner, intermediate, advanced]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - riskTolerance
+        - investmentHorizon
+        - investmentGoal
+        - experienceLevel
+        - createdAt
+        - updatedAt
+
+    CreateRiskProfileBody:
+      type: object
+      properties:
+        name:
+          type: string
+        riskTolerance:
+          type: string
+          enum: [conservative, moderate, aggressive]
+        investmentHorizon:
+          type: string
+          enum: [short, medium, long]
+        annualIncome:
+          type: ["number", "null"]
+        investmentGoal:
+          type: string
+        age:
+          type: ["integer", "null"]
+        experienceLevel:
+          type: string
+          enum: [beginner, intermediate, advanced]
+      required:
+        - name
+        - riskTolerance
+        - investmentHorizon
+        - investmentGoal
+        - experienceLevel
+
+    UpdateRiskProfileBody:
+      type: object
+      properties:
+        name:
+          type: string
+        riskTolerance:
+          type: string
+          enum: [conservative, moderate, aggressive]
+        investmentHorizon:
+          type: string
+          enum: [short, medium, long]
+        annualIncome:
+          type: ["number", "null"]
+        investmentGoal:
+          type: string
+        age:
+          type: ["integer", "null"]
+        experienceLevel:
+          type: string
+          enum: [beginner, intermediate, advanced]
+
+    Portfolio:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        riskProfileId:
+          type: ["integer", "null"]
+        totalValue:
+          type: number
+        description:
+          type: ["string", "null"]
+        currency:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - totalValue
+        - currency
+        - createdAt
+        - updatedAt
+
+    CreatePortfolioBody:
+      type: object
+      properties:
+        name:
+          type: string
+        riskProfileId:
+          type: ["integer", "null"]
+        description:
+          type: ["string", "null"]
+        currency:
+          type: string
+      required:
+        - name
+
+    UpdatePortfolioBody:
+      type: object
+      properties:
+        name:
+          type: string
+        riskProfileId:
+          type: ["integer", "null"]
+        description:
+          type: ["string", "null"]
+
+    Holding:
+      type: object
+      properties:
+        id:
+          type: integer
+        portfolioId:
+          type: integer
+        ticker:
+          type: string
+        name:
+          type: string
+        assetType:
+          type: string
+          enum: [stock, etf, bond, crypto, commodity, real_estate, cash]
+        quantity:
+          type: number
+        purchasePrice:
+          type: number
+        currentPrice:
+          type: number
+        sector:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - portfolioId
+        - ticker
+        - name
+        - assetType
+        - quantity
+        - purchasePrice
+        - currentPrice
+        - createdAt
+        - updatedAt
+
+    CreateHoldingBody:
+      type: object
+      properties:
+        ticker:
+          type: string
+        name:
+          type: string
+        assetType:
+          type: string
+          enum: [stock, etf, bond, crypto, commodity, real_estate, cash]
+        quantity:
+          type: number
+        purchasePrice:
+          type: number
+        currentPrice:
+          type: number
+        sector:
+          type: ["string", "null"]
+      required:
+        - ticker
+        - name
+        - assetType
+        - quantity
+        - purchasePrice
+        - currentPrice
+
+    UpdateHoldingBody:
+      type: object
+      properties:
+        quantity:
+          type: number
+        currentPrice:
+          type: number
+        purchasePrice:
+          type: number
+
+    PortfolioWithHoldings:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        riskProfileId:
+          type: ["integer", "null"]
+        totalValue:
+          type: number
+        description:
+          type: ["string", "null"]
+        currency:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        holdings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Holding"
+      required:
+        - id
+        - name
+        - totalValue
+        - currency
+        - createdAt
+        - updatedAt
+        - holdings
+
+    AllocationItem:
+      type: object
+      properties:
+        category:
+          type: string
+        percentage:
+          type: number
+        value:
+          type: number
+      required:
+        - category
+        - percentage
+        - value
+
+    PortfolioAnalysis:
+      type: object
+      properties:
+        portfolioId:
+          type: integer
+        totalValue:
+          type: number
+        totalGainLoss:
+          type: number
+        totalGainLossPercent:
+          type: number
+        sectorAllocation:
+          type: array
+          items:
+            $ref: "#/components/schemas/AllocationItem"
+        assetTypeAllocation:
+          type: array
+          items:
+            $ref: "#/components/schemas/AllocationItem"
+        riskScore:
+          type: number
+        diversificationScore:
+          type: number
+        topPerformers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Holding"
+        underperformers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Holding"
+      required:
+        - portfolioId
+        - totalValue
+        - totalGainLoss
+        - totalGainLossPercent
+        - sectorAllocation
+        - assetTypeAllocation
+        - riskScore
+        - diversificationScore
+        - topPerformers
+        - underperformers
+
+    RecommendedAsset:
+      type: object
+      properties:
+        ticker:
+          type: string
+        name:
+          type: string
+        assetType:
+          type: string
+        allocationPercent:
+          type: number
+        rationale:
+          type: string
+        expectedReturn:
+          type: number
+        riskLevel:
+          type: string
+      required:
+        - ticker
+        - name
+        - assetType
+        - allocationPercent
+        - rationale
+        - expectedReturn
+        - riskLevel
+
+    Recommendation:
+      type: object
+      properties:
+        id:
+          type: integer
+        riskProfileId:
+          type: integer
+        summary:
+          type: string
+        rationale:
+          type: string
+        timeHorizon:
+          type: string
+        expectedAnnualReturn:
+          type: number
+        riskScore:
+          type: number
+        complianceNote:
+          type: string
+        assets:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecommendedAsset"
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - riskProfileId
+        - summary
+        - rationale
+        - timeHorizon
+        - expectedAnnualReturn
+        - riskScore
+        - complianceNote
+        - assets
+        - createdAt
+
+    GenerateRecommendationBody:
+      type: object
+      properties:
+        riskProfileId:
+          type: integer
+        additionalContext:
+          type: ["string", "null"]
+      required:
+        - riskProfileId
+
+    MarketIndex:
+      type: object
+      properties:
+        name:
+          type: string
+        value:
+          type: number
+        change:
+          type: number
+        changePercent:
+          type: number
+      required:
+        - name
+        - value
+        - change
+        - changePercent
+
+    EconomicIndicator:
+      type: object
+      properties:
+        name:
+          type: string
+        value:
+          type: string
+        trend:
+          type: string
+          enum: [up, down, stable]
+        description:
+          type: string
+      required:
+        - name
+        - value
+        - trend
+        - description
+
+    MarketSummary:
+      type: object
+      properties:
+        lastUpdated:
+          type: string
+          format: date-time
+        sentiment:
+          type: string
+          enum: [bullish, bearish, neutral]
+        indices:
+          type: array
+          items:
+            $ref: "#/components/schemas/MarketIndex"
+        economicIndicators:
+          type: array
+          items:
+            $ref: "#/components/schemas/EconomicIndicator"
+        marketNews:
+          type: array
+          items:
+            type: string
+      required:
+        - lastUpdated
+        - sentiment
+        - indices
+        - economicIndicators
+        - marketNews
+
+    MarketAsset:
+      type: object
+      properties:
+        ticker:
+          type: string
+        name:
+          type: string
+        assetType:
+          type: string
+        price:
+          type: number
+        change:
+          type: number
+        changePercent:
+          type: number
+        marketCap:
+          type: ["number", "null"]
+        volume:
+          type: ["number", "null"]
+        sector:
+          type: ["string", "null"]
+      required:
+        - ticker
+        - name
+        - assetType
+        - price
+        - change
+        - changePercent
+
+    DashboardOverview:
+      type: object
+      properties:
+        totalPortfoliosValue:
+          type: number
+        totalPortfolios:
+          type: integer
+        totalHoldings:
+          type: integer
+        totalGainLoss:
+          type: number
+        totalGainLossPercent:
+          type: number
+        recentRecommendations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Recommendation"
+        marketSentiment:
+          type: string
+        topGainers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Holding"
+      required:
+        - totalPortfoliosValue
+        - totalPortfolios
+        - totalHoldings
+        - totalGainLoss
+        - totalGainLossPercent
+        - recentRecommendations
+        - marketSentiment
+        - topGainers
+
+    OpenaiConversation:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - createdAt
+
+    OpenaiMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        conversationId:
+          type: integer
+        role:
+          type: string
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - conversationId
+        - role
+        - content
+        - createdAt
+
+    CreateOpenaiConversationBody:
+      type: object
+      properties:
+        title:
+          type: string
+      required:
+        - title
+
+    SendOpenaiMessageBody:
+      type: object
+      properties:
+        content:
+          type: string
+      required:
+        - content
+
+    OpenaiConversationWithMessages:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/OpenaiMessage"
+      required:
+        - id
+        - title
+        - createdAt
+        - messages
+
+    OpenaiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
